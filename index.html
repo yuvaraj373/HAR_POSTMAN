@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>HAR to Postman · Tracekit</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-in">
+      <div class="logo"><span class="logo-mark">T</span>Tracekit</div>
+      <button id="openHelp" class="text-button">How to use</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div><h1>HAR to Postman</h1><p>Convert a browser network log into a Postman Collection v2.1.</p></div>
+      <div class="local">🔒 Your file stays on this device</div>
+    </section>
+
+    <input type="file" id="picker" accept=".har,.json,application/json,application/har+json" hidden>
+
+    <section class="drop" id="drop">
+      <div class="art" aria-hidden="true"><span>HAR</span><b>→</b><span>JSON</span></div>
+      <h2 id="prompt">Drop your .har file here</h2>
+      <p>Use a HAR export from your browser’s Network tab.</p>
+      <div class="actions">
+        <button class="primary" id="choose">Choose file</button>
+        <button class="secondary" id="sampleBtn">Try a sample</button>
+        <button class="secondary" id="offline">Save offline</button>
+      </div>
+    </section>
+
+    <div id="error" class="note error" role="alert" hidden></div>
+
+    <section id="ready" class="panel" hidden>
+      <div class="source">
+        <div class="file-info">
+          <div class="file-icon">{ }</div>
+          <div class="file-name"><strong id="filename"></strong><small id="filemeta"></small></div>
+        </div>
+        <button id="remove" class="quiet">Remove file</button>
+      </div>
+      <div class="export">
+        <label>Collection name
+          <input type="text" id="name" autocomplete="off" maxlength="150" placeholder="HAR requests">
+        </label>
+        <button id="save" class="primary">Download collection</button>
+      </div>
+    </section>
+
+    <div id="result" class="note success" role="status" hidden></div>
+
+    <section class="settings">
+      <h2>Conversion options</h2>
+      <div class="prefs">
+        <label class="pref"><span><strong>API requests only</strong><small>Skip assets and OPTIONS requests.</small></span><input type="checkbox" class="switch" role="switch" id="api"></label>
+        <label class="pref"><span><strong>Save responses</strong><small>Add captured responses as Postman examples.</small></span><input type="checkbox" class="switch" role="switch" id="examples" checked></label>
+        <label class="pref"><span><strong>Mask credentials</strong><small>Hide common secrets in requests and responses.</small></span><input type="checkbox" class="switch" role="switch" id="mask" checked></label>
+      </div>
+    </section>
+
+    <div class="note" id="warning" role="status" hidden></div>
+
+    <details class="details" id="details" hidden>
+      <summary id="summary"></summary>
+      <div class="guidance">
+        <p id="authInfo"></p>
+        <p id="resInfo"></p>
+        <div id="missingAuth">
+          <p><b>Missing a token?</b> Export a HAR with sensitive data enabled. Keep it private.</p>
+          <label for="fallback">Optional Bearer variable for missing Authorization</label>
+          <select id="fallback"><option value="">Leave missing Authorization unchanged</option></select>
+        </div>
+      </div>
+    </details>
+
+    <section id="preview" class="preview" hidden>
+      <div class="preview-top"><h2>Requests</h2><small id="count" aria-live="polite"></small></div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Filter by method, host or path" autocomplete="off">
+        <select id="domain" aria-label="Filter by host"><option value="">All hosts</option></select>
+      </div>
+      <div class="panel table">
+        <div class="row head"><input id="all" type="checkbox" aria-label="Select all matching requests"><span>Method</span><span>Host &amp; path</span><span>Authorization</span><span>Response</span><span>Status</span></div>
+        <div id="rows"></div>
+        <div id="pager" class="pager"><span id="range"></span><div><button id="prev" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div></div>
+      </div>
+      <small>Only matching, checked requests are exported. Review secrets before sharing.</small>
+    </section>
+  </main>
+
+  <dialog id="helpBox" aria-labelledby="helpTitle">
+    <div class="preview-top"><h2 id="helpTitle">How to convert a HAR</h2><button id="closeHelp" class="quiet">Close</button></div>
+    <ol><li>Record activity in the browser Network tab and export a HAR.</li><li>Choose the file, filter requests, and review the authorization and response columns.</li><li>Download the collection and import the JSON into Postman.</li></ol>
+    <p>Mask credentials by default. Turn it off only for a private export and review personal data before sharing.</p>
+    <button id="done" class="primary">Got it</button>
+  </dialog>
+
+  <script src="./src/har.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>
